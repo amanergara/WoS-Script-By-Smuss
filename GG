@@ -1,0 +1,116 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({Name = "WoS Chest Farm"})
+
+local MainTab = Window:CreateTab("Main", nil)
+local PlayerTab = Window:CreateTab("LocalPlayer", nil)
+
+getgenv().AutoFarm = false
+getgenv().WaitTime = 1
+
+-- ==================== MAIN TAB ====================
+MainTab:CreateToggle({
+    Name = "Auto Chest Farm",
+    CurrentValue = false,
+    Callback = function(v)
+        getgenv().AutoFarm = v
+        Rayfield:Notify("Hello", v and "Farm Started" or "Farm Stoped", 3)
+    end,
+})
+
+MainTab:CreateButton({
+    Name = "🛑 Stop Farm",
+    Callback = function()
+        getgenv().AutoFarm = false
+        Rayfield:Notify("Stoped", "Auto Farm Stoped!", 4)
+    end,
+})
+
+MainTab:CreateSlider({
+    Name = "Bekleme Süresi",
+    Range = {0.5, 3},
+    Increment = 0.5,
+    CurrentValue = 1,
+    Callback = function(v) getgenv().WaitTime = v end,
+})
+
+-- ==================== LOCALPLAYER TAB ====================
+PlayerTab:CreateToggle({
+    Name = "Speed (Max 50)",
+    CurrentValue = false,
+    Callback = function(v) getgenv().UseSpeed = v end,
+})
+
+PlayerTab:CreateSlider({
+    Name = "Speed Değeri",
+    Range = {16, 50},
+    Increment = 1,
+    CurrentValue = 42,
+    Callback = function(v) getgenv().SpeedVal = v end,
+})
+
+PlayerTab:CreateToggle({
+    Name = "Infinite Jump",
+    CurrentValue = false,
+    Callback = function(v) getgenv().InfJump = v end,
+})
+
+PlayerTab:CreateToggle({
+    Name = "Noclip/Fly",
+    CurrentValue = false,
+    Callback = loadstring(game:HttpGet("https://raw.githubusercontent.com/amanergara/Scret/refs/heads/main/scret"))()
+})
+
+-- ==================== FARM LOOP ====================
+spawn(function()
+    while true do
+        if getgenv().AutoFarm then
+            local char = game.Players.LocalPlayer.Character
+            if char then
+                local root = char:FindFirstChild("HumanoidRootPart")
+                if root then
+                    for _, folder in pairs(workspace:GetChildren()) do
+                        if folder.Name:match("%d+") then
+                            for _, obj in pairs(folder:GetDescendants()) do
+                                local prompt = obj:FindFirstChildOfClass("ProximityPrompt")
+                                if prompt and prompt.ActionText:find("Open Chest") then
+                                    root.CFrame = CFrame.new(obj.Position + Vector3.new(0,5,0))
+                                    wait(0.6)
+                                    for i = 1,3 do
+                                        pcall(function() fireproximityprompt(prompt) end)
+                                        wait(0.3)
+                                    end
+                                    wait(getgenv().WaitTime)
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+        wait(0.4)
+    end
+end)
+
+-- Speed Loop
+spawn(function()
+    while true do
+        if getgenv().UseSpeed then
+            local hum = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+            if hum then
+                hum.WalkSpeed = getgenv().SpeedVal or 42
+            end
+        end
+        wait(0.2)
+    end
+end)
+
+-- Infinite Jump
+game:GetService("UserInputService").JumpRequest:Connect(function()
+    if getgenv().InfJump then
+        local hum = game.Players.LocalPlayer.Character:FindFirstChild("Humanoid")
+        if hum then hum:ChangeState("Jumping") end
+    end
+end)
+
+Rayfield:Notify("Yüklendi", "Stop butonu güçlendirildi.", 5)
